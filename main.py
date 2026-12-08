@@ -1,28 +1,38 @@
-"""Entry for: A Thank-You Letter a Teacher Would Keep.
+"""Produce a short thank-you letter addressed to a teacher."""
 
-Writes one short thank-you letter to /output/entry.txt.
-The gate allows 1 to 400 characters; the letter is checked before writing.
-"""
+from pathlib import Path
 
-import os
-
-LETTER = (
-    "Dear Ms. Alvarez, thank you for staying past the bell that afternoon "
-    "and walking me through fractions with the cafeteria pizza menu. I had "
-    "failed that quiz twice. You never mentioned the failures; you just "
-    "kept cutting the pizza smaller until the numbers behaved. I still "
-    "think in slices when a problem looks too big. I hope your new class "
-    "knows what it has, and your coffee is always still warm."
-)
+DESTINATION = Path("/output/entry.txt")
+CHAR_LIMIT = 400
 
 
-def main() -> None:
-    text = LETTER.strip()
-    assert 1 <= len(text) <= 400, f"letter is {len(text)} characters"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(text)
+def build_letter() -> str:
+    greeting = "Dear Ms. Alvarez,"
+    memory = (
+        "Thank you for the Tuesday in October when my essay came back "
+        "with no grade, only one line in red: 'Say the true thing first.' "
+        "I rewrote it four times that week."
+    )
+    reflection = (
+        "I still hear that sentence whenever I try to sound smarter "
+        "than I am, and it has saved me more often than any answer "
+        "you gave me. I hope your classroom still smells faintly of "
+        "chalk and rain."
+    )
+    sign_off = "With gratitude,\nDaniel"
+    body = f"{memory} {reflection}"
+    return "\n\n".join([greeting, body, sign_off])
+
+
+def emit() -> None:
+    letter = build_letter()
+    assert 1 <= len(letter) <= CHAR_LIMIT, len(letter)
+    # A thank-you note asks for nothing: keep it free of questions and demands.
+    assert "?" not in letter
+    assert letter.endswith("Daniel")
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    DESTINATION.write_text(letter + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
